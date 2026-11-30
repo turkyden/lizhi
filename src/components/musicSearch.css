@@ -62,3 +62,7 @@
   border-top: 1px solid #344038;
   font-size: 12px;
 }
+
+.command-palette .command-palette-content h4 {
+  color: #a8b9ae;
+}

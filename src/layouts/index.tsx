@@ -112,7 +112,7 @@ export default function Layout() {
                   strokeLinejoin="round"
                 ></circle>
               </svg>
-              搜索歌曲或专辑
+              搜索音乐
               <span className="ml-auto pl-3 flex-none text-xs font-semibold">
                 ⌘K
               </span>
