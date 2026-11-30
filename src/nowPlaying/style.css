@@ -1,0 +1,155 @@
+.np-open {
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+.np-open:hover,
+.np-open:focus-visible {
+  text-decoration: underline;
+}
+.react-jinke-music-player-main .img-content {
+  cursor: pointer;
+}
+.np-dialog {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(940px, 94vw);
+  height: min(640px, 90vh);
+  max-height: 94vh;
+  padding: clamp(25px, 5vw, 64px);
+  color: #f6f2ed;
+  background: linear-gradient(128deg, #292523, #171818 58%);
+  border: 1px solid #514c47;
+  border-radius: 20px;
+  overflow: auto;
+  color-scheme: dark;
+}
+.np-dialog[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 64px);
+}
+.np-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(8px);
+}
+.np-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  font-size: 27px;
+  color: #d1c9bf;
+}
+.np-record img {
+  width: 100%;
+  max-height: 38vh;
+  aspect-ratio: 1;
+  object-fit: contain;
+  object-position: left center;
+}
+.np-record h1 {
+  margin: 18px 0 3px;
+  font-size: clamp(21px, 3vw, 34px);
+  font-weight: 700;
+  line-height: 1.18;
+}
+.np-record p,
+.np-times {
+  color: #c1b8b0;
+}
+.np-record input {
+  width: 100%;
+  margin-top: 22px;
+  accent-color: #efc99c;
+  cursor: pointer;
+}
+.np-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.np-controls {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+}
+.np-controls button {
+  width: 34px;
+  height: 34px;
+}
+.np-controls button:nth-child(2) {
+  background: #eee2d3;
+  color: #201f1e;
+  border-radius: 50%;
+  font-size: 17px;
+  width: 44px;
+  height: 44px;
+}
+.np-lyrics {
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  align-items: stretch;
+}
+.np-lines {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+.np-lines::before,
+.np-lines::after {
+  content: '';
+  display: block;
+  height: 45%;
+}
+.np-lines p {
+  padding: 10px 0;
+  font-size: clamp(19px, 2.4vw, 29px);
+  line-height: 1.5;
+  font-weight: 600;
+  white-space: pre-line;
+  color: #9e9791;
+}
+.np-lines p[aria-current] {
+  color: #ffe0b2;
+}
+.np-status {
+  align-self: center;
+  text-align: center;
+  color: #c1b8b0;
+}
+.np-status button {
+  text-decoration: underline;
+  color: #ffe0b2;
+}
+@media (max-width: 620px) {
+  .np-dialog[open] {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(100px, 1fr);
+    gap: 12px;
+  }
+  .np-record img {
+    width: 90px;
+    height: 90px;
+  }
+  .np-record h1 {
+    margin-top: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .np-lines {
+    scroll-behavior: auto;
+  }
+}

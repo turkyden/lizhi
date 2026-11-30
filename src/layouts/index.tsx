@@ -1,6 +1,7 @@
 import GithubLink from '@/components/githubLink';
 import SidebarItem from '@/components/sidebarItem';
 import PlayerContext from '@/contexts/playerContext';
+import NowPlaying from '@/nowPlaying/NowPlaying';
 import type { SongList } from '@/types';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
@@ -55,6 +56,18 @@ export default function Layout() {
   const [search, setSearch] = useState('');
   const playerInstance = useRef<ReactJkMusicPlayerInstance | null>(null);
   const location = useLocation();
+  const [detailSong, setDetailSong] = useState<SongList[number]>();
+  const [audio, setAudio] = useState<ReactJkMusicPlayerInstance | null>(null);
+  function openDetail(src: string, name: string) {
+    const song =
+      songList.find(
+        (s) => s.url === src || new URL(s.url, document.baseURI).href === src,
+      ) ||
+      songList.find(
+        (s) => name === (s.name + ' · ' + s.artist).replace('专辑-', ''),
+      );
+    if (song) setDetailSong(song);
+  }
   const outlet = useOutlet();
 
   useHandleOpenCommandPalette(setOpen);
@@ -195,11 +208,30 @@ export default function Layout() {
       </div>
       <ReactJkMusicPlayer
         {...options}
+        onCoverClick={(_, __, info) => openDetail(info.musicSrc, info.name)}
+        renderAudioTitle={(info) => (
+          <button
+            type="button"
+            className="np-open"
+            onClick={() => openDetail(info.musicSrc, info.name)}
+          >
+            {info.name}
+          </button>
+        )}
         getAudioInstance={(instance) => {
+          setAudio(instance);
           playerInstance.current = instance;
         }}
       />
 
+      {detailSong && audio && (
+        <NowPlaying
+          audio={audio}
+          songs={songList}
+          initial={detailSong}
+          onClose={() => setDetailSong(undefined)}
+        />
+      )}
       <GithubLink />
 
       <CommandPalette
