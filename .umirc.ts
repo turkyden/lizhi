@@ -9,6 +9,7 @@ export default defineConfig({
   },
   routes: [
     { path: '/', component: 'index' },
+    { path: '/now-playing', component: 'now-playing' },
     { path: '/about', component: 'about' },
     { path: '/download', component: 'download' },
     { path: '/star', component: 'star' },
