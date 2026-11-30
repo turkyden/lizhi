@@ -1,7 +1,8 @@
 import albumInfoList from '@/assets/albumInfo.json';
 import Back from '@/components/back';
 import PlayerContext from '@/contexts/playerContext';
-import type { AlbumInfo, SongInfo, SongList } from '@/types';
+import { SongActions } from '@/library/Library';
+import type { AlbumInfo } from '@/types';
 import { useContext, useMemo, useState } from 'react';
 import { ReactSVG } from 'react-svg';
 import { useParams } from 'umi';
@@ -29,7 +30,7 @@ interface ISong {
 
 export default function () {
   const [currDownloadingName, setcurrDownloadingName] = useState('');
-  const { player, songList } = useContext(PlayerContext);
+  const { play, songList } = useContext(PlayerContext);
   const params = useParams();
   const artist = params.id as string;
   const albumInfo = useMemo(
@@ -37,22 +38,9 @@ export default function () {
     [artist],
   );
 
-  const albumList = (window as unknown as { list: SongList }).list?.filter(
-    (v) => v.artist === artist,
-  );
+  const albumList = songList.filter((v) => v.artist === artist);
 
-  if (!albumList) return <></>;
-
-  const onClick = (info: SongInfo) => {
-    if (!player || !player.playByIndex) return;
-
-    for (let i = 0; i < songList.length; i++) {
-      if (songList[i].url === info.url) {
-        player.playByIndex(i);
-        return;
-      }
-    }
-  };
+  if (!albumList.length) return <></>;
 
   const handleDownload = async ({ name, url }: ISong) => {
     setcurrDownloadingName(name);
@@ -98,7 +86,7 @@ export default function () {
 
           <div className="flex space-x-4 pt-4">
             <div
-              onClick={() => onClick(albumList[0])}
+              onClick={() => play(albumList, 0)}
               className="transition hover:text-white text-center py-2 px-6 rounded-full bg-green-500 text-white cursor-pointer hover:opacity-90 shadow-lg shadow-green-500/50 flex items-center"
             >
               <ReactSVG src={PlayIcon} className="h-4 w-4" />
@@ -154,18 +142,20 @@ export default function () {
           >
             <div
               className="w-3/5 pl-2 text-white group-hover:text-green-500 cursor-pointer"
-              onClick={() => onClick(a)}
+              onClick={() => play(albumList, i)}
             >
               <span className="pr-4 text-gray-400">
                 {i + 1 > 9 ? i + 1 : '0' + (i + 1)}
               </span>
               <span className="select-none">{a.name}</span>
             </div>
-            <div className="w-1/5 text-gray-500">李志</div>
+            <div className="w-1/5">
+              <SongActions song={a} />
+            </div>
             <div className="w-1/5 flex justify-center items-center space-x-8">
               <span
                 className="cursor-pointer text-gray-500 hover:text-green-500 transition"
-                onClick={() => onClick(a)}
+                onClick={() => play(albumList, i)}
               >
                 <ReactSVG src={LargePlayIcon} className="w-6 h-6" />
               </span>

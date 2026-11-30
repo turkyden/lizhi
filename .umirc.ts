@@ -3,12 +3,17 @@ import { defineConfig } from 'umi';
 export default defineConfig({
   title: '李志音乐播放器',
   favicons: ['/favicon.png'],
+  // Keep react-cmdk's pre-scoped stylesheet outside the Tailwind pipeline.
+  copy: ['node_modules/react-cmdk/dist/cmdk.css'],
+  links: [{ rel: 'stylesheet', href: '/cmdk.css' }],
   hash: true,
   history: {
     type: 'hash',
   },
   routes: [
     { path: '/', component: 'index' },
+    { path: '/library/:section/:id', component: 'library' },
+    { path: '/library/:section', component: 'library' },
     { path: '/about', component: 'about' },
     { path: '/download', component: 'download' },
     { path: '/star', component: 'star' },
