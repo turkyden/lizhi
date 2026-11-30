@@ -5,7 +5,6 @@ import type { SongList } from '@/types';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { useEffect, useRef, useState } from 'react';
-import 'react-cmdk/dist/cmdk.css';
 import CommandPalette, {
   filterItems,
   getItemIndex,
