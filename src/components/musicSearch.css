@@ -1,0 +1,64 @@
+.command-palette .command-palette-content .max-w-xl {
+  background: #131917;
+  color: #edf3ee;
+  border: 1px solid #38443d;
+  border-radius: 16px;
+  box-shadow: 0 20px 70px #0009;
+}
+.command-palette .command-palette-content input {
+  color: #f2f6f3;
+}
+.command-palette .command-palette-content input::placeholder {
+  color: #a1afa5;
+}
+.command-palette .command-palette-content .command-palette-list-item {
+  color: #e5ece7;
+}
+.command-palette .command-palette-list-item:not(.bg-transparent),
+.command-palette .command-palette-content .command-palette-list-item:hover {
+  background: #27392f;
+  box-shadow: inset 3px 0 #71d993;
+}
+.command-palette .music-search-cover {
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  background: #344238;
+  object-fit: cover;
+}
+.command-palette .music-search-track {
+  min-width: 0;
+  flex: 1;
+}
+.command-palette .music-search-track strong,
+.command-palette .music-search-track small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.command-palette .music-search-track strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.command-palette .music-search-track small {
+  color: #afbeb4;
+  font-size: 12px;
+}
+.command-palette .music-search-play {
+  color: #87e7a8;
+  font-size: 12px;
+}
+.command-palette .music-search-empty {
+  padding: 24px 16px;
+  color: #c5d2c9;
+  overflow-wrap: anywhere;
+}
+.command-palette .music-search-footer {
+  display: flex;
+  gap: 16px;
+  padding: 10px 16px;
+  color: #acbcb1;
+  border-top: 1px solid #344038;
+  font-size: 12px;
+}

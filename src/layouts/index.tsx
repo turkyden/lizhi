@@ -1,22 +1,19 @@
 import GithubLink from '@/components/githubLink';
+import MusicSearch from '@/components/musicSearch';
 import SidebarItem from '@/components/sidebarItem';
 import PlayerContext from '@/contexts/playerContext';
 import type { SongList } from '@/types';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { useEffect, useRef, useState } from 'react';
-import CommandPalette, {
-  filterItems,
-  getItemIndex,
-  useHandleOpenCommandPalette,
-} from 'react-cmdk/src/index';
+import { useHandleOpenCommandPalette } from 'react-cmdk/src/index';
 import ReactJkMusicPlayer, {
   type ReactJkMusicPlayerAudioListProps,
   type ReactJkMusicPlayerInstance,
   type ReactJkMusicPlayerProps,
 } from 'react-jinke-music-player';
 import 'react-jinke-music-player/assets/index.css';
-import { useLocation, useOutlet } from 'umi';
+import { useOutlet } from 'umi';
 import './index.css';
 
 import ZhuangB from '@/assets/lizhi.png';
@@ -27,6 +24,7 @@ const audioLists: ReactJkMusicPlayerAudioListProps[] = songList.map((v) => {
   return {
     name: `${v.name} · ${v.artist}`.replace('专辑-', ''),
     musicSrc: v.url,
+    song: v,
     cover: v.cover,
     singer: '李志',
   };
@@ -47,16 +45,23 @@ const options: ReactJkMusicPlayerProps = {
 };
 
 export default function Layout() {
-  const [active, setActive] = useState('all');
-
-  const [page, setPage] = useState<'root' | 'albums'>('root');
   const [open, setOpen] = useState<boolean>(false);
-  const [search, setSearch] = useState('');
+  const [searchableSongs, setSearchableSongs] = useState(songList);
   const playerInstance = useRef<ReactJkMusicPlayerInstance | null>(null);
-  const location = useLocation();
   const outlet = useOutlet();
 
   useHandleOpenCommandPalette(setOpen);
+
+  function playSearchResult(index: number) {
+    const player = playerInstance.current;
+    if (!player) return;
+    const url = new URL(searchableSongs[index].url, document.baseURI).href;
+    if ((player.currentSrc || player.src) === url) {
+      if (player.paused) player.togglePlay?.();
+    } else {
+      player.playByIndex?.(index);
+    }
+  }
 
   useEffect(() => {
     // @ts-ignore
@@ -69,58 +74,6 @@ export default function Layout() {
       .classList.add('backdrop-blur-md');
   }, []);
 
-  const filteredItems = filterItems(
-    [
-      {
-        heading: 'Home',
-        id: 'home',
-        items: [
-          {
-            id: 'home',
-            children: '首页',
-            icon: 'HomeIcon',
-            href: '/',
-          },
-          {
-            id: 'live',
-            children: '现场',
-            icon: 'SunIcon',
-            href: '/#/video',
-          },
-          {
-            id: 'albums',
-            children: '专辑',
-            icon: 'MapIcon',
-            closeOnSelect: false,
-            onClick: () => {
-              setPage('albums');
-            },
-          },
-        ],
-      },
-      {
-        heading: 'Other',
-        id: 'advanced',
-        items: [
-          {
-            id: 'developer',
-            children: '参与贡献',
-            icon: 'CodeBracketIcon',
-            target: '_blank',
-            href: 'https://github.com/turkyden/lizhi-app',
-          },
-          // {
-          //   id: 'star',
-          //   children: '赞助我们',
-          //   icon: 'StarIcon',
-          //   href: '/#/star',
-          // },
-        ],
-      },
-    ],
-    search,
-  );
-
   return (
     <div className="w-screen h-screen bg-black text-white pl-64">
       <SpeedInsights />
@@ -129,9 +82,10 @@ export default function Layout() {
         <div>
           <h2 className="text-white text-3xl mb-4 font-bold">李志</h2>
 
-          <div
+          <button
+            type="button"
             onClick={() => setOpen(true)}
-            className="bg-gray-900 mb-4 relative pointer-events-auto cursor-pointer"
+            className="w-full bg-gray-900 mb-4 relative pointer-events-auto cursor-pointer"
           >
             <div className="w-full flex items-center text-sm leading-6 text-gray-400 rounded-md ring-1 ring-gray-900/10 shadow-sm py-1.5 pl-2 pr-3 hover:ring-gray-600 bg-gray-800 highlight-white/5 hover:bg-gray-700">
               <svg
@@ -158,12 +112,12 @@ export default function Layout() {
                   strokeLinejoin="round"
                 ></circle>
               </svg>
-              Search...
+              搜索歌曲或专辑
               <span className="ml-auto pl-3 flex-none text-xs font-semibold">
                 ⌘K
               </span>
             </div>
-          </div>
+          </button>
 
           <h3 className="text-gray-500 text-sm py-1"></h3>
           <div className="space-y-4">
@@ -194,6 +148,9 @@ export default function Layout() {
       </div>
       <ReactJkMusicPlayer
         {...options}
+        onAudioListsChange={(_, queue) =>
+          setSearchableSongs(queue.map((item) => item.song))
+        }
         getAudioInstance={(instance) => {
           playerInstance.current = instance;
         }}
@@ -201,36 +158,13 @@ export default function Layout() {
 
       <GithubLink />
 
-      <CommandPalette
-        onChangeSearch={setSearch}
-        onChangeOpen={setOpen}
-        search={search}
-        isOpen={open}
-        page={page}
-      >
-        <CommandPalette.Page id="root">
-          {filteredItems.length ? (
-            filteredItems.map((list) => (
-              <CommandPalette.List key={list.id} heading={list.heading}>
-                {list.items.map(({ id, ...rest }) => (
-                  <CommandPalette.ListItem
-                    key={id}
-                    index={getItemIndex(filteredItems, id)}
-                    {...rest}
-                  />
-                ))}
-              </CommandPalette.List>
-            ))
-          ) : (
-            <CommandPalette.FreeSearchAction />
-          )}
-        </CommandPalette.Page>
-
-        <CommandPalette.Page id="albums">
-          {/* Projects page */}
-          <CommandPalette.FreeSearchAction />
-        </CommandPalette.Page>
-      </CommandPalette>
+      {open && (
+        <MusicSearch
+          songs={searchableSongs}
+          onPlay={playSearchResult}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </div>
   );
 }
