@@ -48,14 +48,62 @@ const normalize = (s: string) =>
     .normalize('NFKC')
     .toLowerCase()
     .replace(/[\s·，,。!?！？.、_-]/g, '');
-const cache = new Map<string, Line[]>();
-export async function lookup(
+const pending = new Map<string, Promise<Line[]>>();
+const memory = new Map<string, { lines: Line[]; expires: number }>();
+export function lookup(song: SongInfo, duration: number): Promise<Line[]> {
+  const key =
+    'lizhi.lyrics.v1:' + JSON.stringify([song.url, Math.round(duration * 10)]);
+  let entry = memory.get(key);
+  if (!entry) {
+    try {
+      const stored = JSON.parse(localStorage.getItem(key) || 'null');
+      if (
+        stored?.expires > Date.now() &&
+        Array.isArray(stored.lines) &&
+        stored.lines.every(
+          (l: Line) =>
+            l && Number.isFinite(l.time) && typeof l.text === 'string',
+        )
+      ) {
+        entry = stored;
+        memory.set(key, stored);
+      }
+    } catch {
+      /* Storage is optional. */
+    }
+  }
+  if (entry && entry.expires > Date.now()) return Promise.resolve(entry.lines);
+  const active = pending.get(key);
+  if (active) return active;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 12000);
+  const request = fetchLyrics(song, duration, controller.signal)
+    .then((lines) => {
+      const saved = {
+        lines,
+        expires: Date.now() + (lines.length ? 30 : 1) * 86400000,
+      };
+      memory.set(key, saved);
+      try {
+        localStorage.setItem(key, JSON.stringify(saved));
+      } catch {
+        /* Keep the in-memory copy when storage is full. */
+      }
+      return lines;
+    })
+    .finally(() => {
+      clearTimeout(timeout);
+      pending.delete(key);
+    });
+  pending.set(key, request);
+  return request;
+}
+
+async function fetchLyrics(
   song: SongInfo,
   duration: number,
   signal: AbortSignal,
 ) {
-  const key = JSON.stringify([song.url, duration]);
-  if (cache.has(key)) return cache.get(key)!;
   const album = song.artist.replace(/^专辑-/, '');
   // IDs were matched against this catalog's song, release and audio duration.
   const id = known[album]?.[song.name];
@@ -87,10 +135,7 @@ export async function lookup(
     )
       continue;
     const lines = parseLyrics(item.syncedLyrics);
-    if (lines.length) {
-      cache.set(key, lines);
-      return lines;
-    }
+    if (lines.length) return lines;
   }
   return [];
 }

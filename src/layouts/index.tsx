@@ -1,11 +1,11 @@
 import GithubLink from '@/components/githubLink';
 import SidebarItem from '@/components/sidebarItem';
 import PlayerContext from '@/contexts/playerContext';
-import NowPlaying from '@/nowPlaying/NowPlaying';
+import { lookup } from '@/nowPlaying/lyrics';
 import type { SongList } from '@/types';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import 'react-cmdk/dist/cmdk.css';
 import CommandPalette, {
   filterItems,
@@ -18,7 +18,7 @@ import ReactJkMusicPlayer, {
   type ReactJkMusicPlayerProps,
 } from 'react-jinke-music-player';
 import 'react-jinke-music-player/assets/index.css';
-import { useLocation, useOutlet } from 'umi';
+import { useLocation, useNavigate, useOutlet } from 'umi';
 import './index.css';
 
 import ZhuangB from '@/assets/lizhi.png';
@@ -40,6 +40,7 @@ const options: ReactJkMusicPlayerProps = {
   locale: 'zh_CN',
   showMediaSession: false,
   autoPlay: false,
+  preload: true,
   toggleMode: false,
   mode: 'full',
   showLyric: false,
@@ -54,20 +55,25 @@ export default function Layout() {
   const [page, setPage] = useState<'root' | 'albums'>('root');
   const [open, setOpen] = useState<boolean>(false);
   const [search, setSearch] = useState('');
-  const playerInstance = useRef<ReactJkMusicPlayerInstance | null>(null);
   const location = useLocation();
-  const [detailSong, setDetailSong] = useState<SongList[number]>();
+  const navigate = useNavigate();
   const [audio, setAudio] = useState<ReactJkMusicPlayerInstance | null>(null);
-  function openDetail(src: string, name: string) {
-    const song =
-      songList.find(
-        (s) => s.url === src || new URL(s.url, document.baseURI).href === src,
-      ) ||
-      songList.find(
-        (s) => name === (s.name + ' · ' + s.artist).replace('专辑-', ''),
-      );
-    if (song) setDetailSong(song);
+  function openDetail() {
+    if (location.pathname !== '/now-playing') navigate('/now-playing');
   }
+  useEffect(() => {
+    if (!audio) return;
+    const prepare = () => {
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      const song = songList.find(
+        (s) => new URL(s.url, document.baseURI).href === audio.currentSrc,
+      );
+      if (song) lookup(song, audio.duration).catch(() => {});
+    };
+    prepare();
+    audio.addEventListener('loadedmetadata', prepare);
+    return () => audio.removeEventListener('loadedmetadata', prepare);
+  }, [audio]);
   const outlet = useOutlet();
 
   useHandleOpenCommandPalette(setOpen);
@@ -199,39 +205,29 @@ export default function Layout() {
         <img className="w-36 opacity-50" src={ZhuangB} alt="" />
       </div>
 
-      <div className="w-[100% - 256px] h-screen overflow-y-auto px-8 py-10">
-        <PlayerContext.Provider
-          value={{ player: playerInstance.current, songList }}
-        >
+      <div
+        className={
+          location.pathname === '/now-playing'
+            ? 'np-content'
+            : 'w-[100% - 256px] h-screen overflow-y-auto px-8 py-10'
+        }
+      >
+        <PlayerContext.Provider value={{ player: audio, songList }}>
           {outlet}
         </PlayerContext.Provider>
       </div>
       <ReactJkMusicPlayer
         {...options}
-        onCoverClick={(_, __, info) => openDetail(info.musicSrc, info.name)}
+        onCoverClick={openDetail}
         renderAudioTitle={(info) => (
-          <button
-            type="button"
-            className="np-open"
-            onClick={() => openDetail(info.musicSrc, info.name)}
-          >
+          <button type="button" className="np-open" onClick={openDetail}>
             {info.name}
           </button>
         )}
         getAudioInstance={(instance) => {
           setAudio(instance);
-          playerInstance.current = instance;
         }}
       />
-
-      {detailSong && audio && (
-        <NowPlaying
-          audio={audio}
-          songs={songList}
-          initial={detailSong}
-          onClose={() => setDetailSong(undefined)}
-        />
-      )}
       <GithubLink />
 
       <CommandPalette

@@ -12,63 +12,84 @@
 .react-jinke-music-player-main .img-content {
   cursor: pointer;
 }
-.np-dialog {
-  box-sizing: border-box;
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  width: min(940px, 94vw);
-  height: min(640px, 90vh);
-  max-height: 94vh;
-  padding: clamp(25px, 5vw, 64px);
-  color: #f6f2ed;
-  background: linear-gradient(128deg, #292523, #171818 58%);
-  border: 1px solid #514c47;
-  border-radius: 20px;
-  overflow: auto;
-  color-scheme: dark;
+
+.np-content {
+  container-type: inline-size;
+  height: calc(100vh - 80px);
+  min-width: 0;
+  background: #151617;
 }
-.np-dialog[open] {
+.np-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   align-items: center;
-  gap: clamp(24px, 5vw, 64px);
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: clamp(24px, 5cqw, 86px);
+  padding: clamp(22px, 5cqw, 78px);
+  color: #faf9f7;
 }
-.np-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.78);
-  backdrop-filter: blur(8px);
-}
-.np-close {
+.np-ambient {
   position: absolute;
-  top: 12px;
-  right: 16px;
-  width: 36px;
-  height: 36px;
-  font-size: 27px;
-  color: #d1c9bf;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  max-width: none;
+  object-fit: cover;
+  filter: blur(54px) saturate(0.82);
+  opacity: 0.65;
+  pointer-events: none;
+  z-index: -2;
+}
+.np-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+      110deg,
+      rgba(10, 13, 16, 0.15),
+      rgba(10, 13, 16, 0.56)
+    ),
+    linear-gradient(0deg, #101112, transparent 84%);
+}
+.np-record {
+  min-width: 0;
+  width: min(100%, 48vh, 460px);
+  justify-self: center;
 }
 .np-record img {
   width: 100%;
-  max-height: 38vh;
   aspect-ratio: 1;
   object-fit: contain;
-  object-position: left center;
+  border-radius: 7px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.26);
 }
 .np-record h1 {
-  margin: 18px 0 3px;
-  font-size: clamp(21px, 3vw, 34px);
+  margin: 18px 0 4px;
+  font-size: clamp(24px, 3.5cqw, 48px);
   font-weight: 700;
-  line-height: 1.18;
+  line-height: 1.16;
+  overflow-wrap: anywhere;
 }
 .np-record p,
 .np-times {
-  color: #c1b8b0;
+  color: #d3d1ce;
+}
+.np-timeline {
+  margin-top: 16px;
 }
 .np-record input {
+  display: block;
   width: 100%;
-  margin-top: 22px;
-  accent-color: #efc99c;
+  height: 24px;
+  margin: 0;
+  accent-color: #f5eee5;
   cursor: pointer;
+  touch-action: none;
 }
 .np-times {
   display: flex;
@@ -76,28 +97,9 @@
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-.np-controls {
-  margin-top: 10px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 18px;
-}
-.np-controls button {
-  width: 34px;
-  height: 34px;
-}
-.np-controls button:nth-child(2) {
-  background: #eee2d3;
-  color: #201f1e;
-  border-radius: 50%;
-  font-size: 17px;
-  width: 44px;
-  height: 44px;
-}
 .np-lyrics {
-  min-height: 0;
   height: 100%;
+  min-height: 0;
   display: grid;
   align-items: stretch;
 }
@@ -106,50 +108,95 @@
   height: 100%;
   overflow-y: auto;
   scrollbar-width: none;
-  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
 }
 .np-lines::before,
 .np-lines::after {
   content: '';
   display: block;
-  height: 45%;
+  height: 48%;
 }
 .np-lines p {
-  padding: 10px 0;
-  font-size: clamp(19px, 2.4vw, 29px);
-  line-height: 1.5;
-  font-weight: 600;
+  padding: 9px 0;
+  font-size: clamp(20px, 3cqw, 36px);
+  line-height: 1.47;
+  font-weight: 650;
   white-space: pre-line;
-  color: #9e9791;
+  color: #b6b6b5;
 }
 .np-lines p[aria-current] {
-  color: #ffe0b2;
+  color: #fff;
 }
 .np-status {
   align-self: center;
   text-align: center;
-  color: #c1b8b0;
+  color: #cbc9c7;
 }
 .np-status button {
   text-decoration: underline;
-  color: #ffe0b2;
+  color: #fff;
 }
-@media (max-width: 620px) {
-  .np-dialog[open] {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(100px, 1fr);
-    gap: 12px;
+.np-loading {
+  display: inline-block;
+  width: 46px;
+  height: 3px;
+  border-radius: 3px;
+  background: #aaa;
+  opacity: 0;
+  animation: np-wait 1s 0.65s ease forwards;
+}
+@keyframes np-wait {
+  to {
+    opacity: 0.5;
+  }
+}
+@container (max-width: 630px) {
+  .np-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 18px;
+    padding: clamp(14px, 4cqw, 28px);
+  }
+  .np-record {
+    width: 100%;
+    display: grid;
+    grid-template-columns: clamp(58px, 21cqw, 108px) minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: end;
   }
   .np-record img {
-    width: 90px;
-    height: 90px;
+    grid-row: 1 / 3;
   }
   .np-record h1 {
-    margin-top: 8px;
+    margin: 0;
+    font-size: clamp(20px, 5cqw, 32px);
+  }
+  .np-record p {
+    align-self: start;
+  }
+  .np-timeline {
+    grid-column: 1/-1;
+    margin-top: 6px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .np-lines {
-    scroll-behavior: auto;
+@media (max-width: 860px) {
+  .pl-64:has(> .np-content) {
+    padding-left: 160px;
+  }
+  .pl-64:has(> .np-content) > .w-64 {
+    width: 160px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  body:has(.np-content) .react-jinke-music-player-main .music-player-panel {
+    left: 160px;
+    width: calc(100% - 160px);
   }
 }

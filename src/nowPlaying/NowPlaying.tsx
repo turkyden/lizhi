@@ -28,23 +28,20 @@ function Lyrics({
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!duration) return;
-    const controller = new AbortController();
+
     let active = true;
     setState({ status: 'loading', lines: [] });
-    const timer = window.setTimeout(() => controller.abort(), 12000);
-    lookup(song, duration, controller.signal)
+
+    lookup(song, duration)
       .then((lines) => {
         if (active)
           setState({ status: lines.length ? 'ready' : 'missing', lines });
       })
       .catch(() => {
         if (active) setState({ status: 'error', lines: [] });
-      })
-      .finally(() => clearTimeout(timer));
+      });
     return () => {
       active = false;
-      clearTimeout(timer);
-      controller.abort();
     };
   }, [song, duration, retry]);
   const index = state.lines.reduce(
@@ -77,10 +74,8 @@ function Lyrics({
               歌词加载失败{' '}
               <button onClick={() => setRetry((x) => x + 1)}>重试</button>
             </>
-          ) : duration ? (
-            '正在查找歌词…'
           ) : (
-            '等待音频时长…'
+            <span className="np-loading" aria-label="歌词加载中" />
           )}
         </div>
       )}
@@ -92,14 +87,13 @@ export default function NowPlaying({
   audio,
   songs,
   initial,
-  onClose,
 }: {
   audio: ReactJkMusicPlayerInstance;
   songs: SongList;
   initial: SongInfo;
-  onClose: () => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const dragging = useRef(false);
+  const [preview, setPreview] = useState<number | null>(null);
   const bySource = useMemo(
     () =>
       new Map(
@@ -113,13 +107,9 @@ export default function NowPlaying({
       song,
       time: audio.currentTime || 0,
       duration: Number.isFinite(audio.duration) ? audio.duration : 0,
-      paused: audio.paused,
     };
   }
   const [frame, setFrame] = useState(read);
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
   useEffect(() => {
     const update = () => setFrame(read());
     const events = [
@@ -134,25 +124,28 @@ export default function NowPlaying({
       'ended',
     ];
     events.forEach((e) => audio.addEventListener(e, update));
-    update();
-    return () => events.forEach((e) => audio.removeEventListener(e, update));
+    const reset = () => {
+      dragging.current = false;
+      setPreview(null);
+      update();
+    };
+    audio.addEventListener('loadstart', reset);
+    reset();
+    return () => {
+      events.forEach((e) => audio.removeEventListener(e, update));
+      audio.removeEventListener('loadstart', reset);
+    };
   }, [audio, songs, initial]);
-  const { song, time, duration, paused } = frame;
+  const { song, time, duration } = frame;
+  const shown = preview ?? time;
+  function seek(value: number) {
+    audio.currentTime = value;
+    setFrame((previous) => ({ ...previous, time: value }));
+    setPreview(null);
+  }
   return (
-    <dialog
-      ref={dialog}
-      className="np-dialog"
-      aria-labelledby="np-title"
-      onClose={onClose}
-    >
-      <button
-        type="button"
-        className="np-close"
-        aria-label="关闭播放详情"
-        onClick={() => dialog.current?.close()}
-      >
-        ×
-      </button>
+    <main className="np-stage" aria-labelledby="np-title">
+      <img className="np-ambient" src={song.cover} alt="" aria-hidden="true" />
       <div className="np-record">
         <img
           src={song.cover}
@@ -160,38 +153,42 @@ export default function NowPlaying({
         />
         <h1 id="np-title">{song.name}</h1>
         <p>{song.artist.replace(/^专辑-/, '')}</p>
-        <input
-          aria-label="播放进度"
-          type="range"
-          min={0}
-          max={duration || 1}
-          step="0.1"
-          disabled={!duration}
-          value={Math.min(time, duration)}
-          onChange={(e) => {
-            audio.currentTime = Number(e.target.value);
-          }}
-        />
-        <div className="np-times">
-          <span>{clock(time)}</span>
-          <span>{duration ? clock(duration) : '–:––'}</span>
-        </div>
-        <div className="np-controls">
-          <button onClick={() => audio.playPrev?.()} aria-label="上一首">
-            ❮
-          </button>
-          <button
-            onClick={() => audio.togglePlay?.()}
-            aria-label={paused ? '播放' : '暂停'}
-          >
-            {paused ? '▶' : 'Ⅱ'}
-          </button>
-          <button onClick={() => audio.playNext?.()} aria-label="下一首">
-            ❯
-          </button>
+        <div className="np-timeline">
+          <input
+            aria-label="播放进度"
+            type="range"
+            min={0}
+            max={duration || 1}
+            step="0.1"
+            disabled={!duration}
+            value={Math.min(shown, duration)}
+            onPointerDown={(e) => {
+              dragging.current = true;
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }}
+            onPointerUp={(e) => {
+              if (dragging.current) {
+                dragging.current = false;
+                seek(Number(e.currentTarget.value));
+              }
+            }}
+            onLostPointerCapture={() => {
+              dragging.current = false;
+              setPreview(null);
+            }}
+            onChange={(e) => {
+              const value = Number(e.target.value);
+              if (dragging.current) setPreview(value);
+              else seek(value);
+            }}
+          />
+          <div className="np-times">
+            <span>{clock(shown)}</span>
+            <span>{duration ? clock(duration) : '–:––'}</span>
+          </div>
         </div>
       </div>
-      <Lyrics key={song.url} song={song} duration={duration} time={time} />
-    </dialog>
+      <Lyrics key={song.url} song={song} duration={duration} time={shown} />
+    </main>
   );
 }
