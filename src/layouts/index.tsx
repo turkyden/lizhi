@@ -155,13 +155,13 @@ export default function Layout() {
 
             <nav className="lib-sidebar" aria-label="我的音乐">
               <NavLink to="/library/daily">
-                <i aria-hidden="true">✦</i>今日 10 首
+                <i aria-hidden="true">✦</i>每日推荐
               </NavLink>
               <NavLink to="/library/liked">
                 <i aria-hidden="true">♥</i>我喜欢
               </NavLink>
               <NavLink to="/library/playlists">
-                <i aria-hidden="true">♫</i>我的歌单
+                <i aria-hidden="true">♫</i>歌单
               </NavLink>
             </nav>
             <div className="space-y-4">

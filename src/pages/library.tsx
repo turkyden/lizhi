@@ -62,7 +62,7 @@ export default function LibraryPage() {
     return (
       <section className="lib-page">
         <header className="lib-heading">
-          <h1>我的歌单</h1>
+          <h1>歌单</h1>
           <button className="lib-primary" onClick={() => edit({ kind: 'new' })}>
             ＋ 新建歌单
           </button>
@@ -94,7 +94,7 @@ export default function LibraryPage() {
     );
 
   const daily = section === 'daily';
-  const title = daily ? '今日 10 首' : playlist?.name ?? '我喜欢';
+  const title = daily ? '每日推荐' : playlist?.name ?? '我喜欢';
   const tracks = daily
     ? today
     : (playlist?.tracks ?? data.liked).flatMap((k) => byId.get(k) ?? []);
@@ -102,7 +102,7 @@ export default function LibraryPage() {
     <section className="lib-page">
       {playlist && (
         <Link className="lib-back" to="/library/playlists">
-          ← 我的歌单
+          ← 歌单
         </Link>
       )}
       <header className="lib-hero">
