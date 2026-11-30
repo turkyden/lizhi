@@ -32,7 +32,7 @@ const toAudioList = (songs: SongList): ReactJkMusicPlayerAudioListProps[] =>
     };
   });
 
-const options: ReactJkMusicPlayerProps = {
+const options: Omit<ReactJkMusicPlayerProps, 'audioLists'> = {
   theme: 'dark',
   locale: 'zh_CN',
   showMediaSession: false,
