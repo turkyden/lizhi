@@ -85,6 +85,8 @@ npm run start
 
 基于 [Pake](https://github.com/tw93/Pake) 打包的跨平台客户端应用 App，也支持车载系统中使用。
 
+iPhone 版是网页壳 App，支持后台和锁屏播放、按专辑离线下载，需要用自己的 Apple 账号签名安装，见 [ios/README.md](./ios/README.md)。
+
 <table>
   <tr>
         <td>客户端下载 ⬇️ 
