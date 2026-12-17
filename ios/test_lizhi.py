@@ -17,7 +17,10 @@ Exit 0 = every check passes.
    label (after a failed download); tapping it again with the app's native side stubbed to succeed ends on
    "已下载" and marks every song without making its row taller.
 """
-import argparse, asyncio, re, sys
+import argparse
+import asyncio
+import re
+import sys
 from playwright.async_api import async_playwright
 
 HOME = "https://lizhi.dengdengju.com/?from=pake"
@@ -114,6 +117,10 @@ async def offline_recovery(browser, fix):
     return ok, f"offline={failed} online={audio}"
 
 
+def size(box):
+    return box and f"x={box['x']:.0f} w={box['width']:.0f}"
+
+
 async def phone_layout(browser, fix, device):
     ctx, page = await new_page(browser, fix, **{**device, "user_agent": DESKTOP_UA})
     await page.goto(HOME, wait_until="load", timeout=60000)
@@ -123,7 +130,6 @@ async def phone_layout(browser, fix, device):
     box = "s => { const e = document.querySelector(s); return e && e.getBoundingClientRect().toJSON(); }"
     bar = await page.evaluate(box, ".music-player-panel")
     progress = await page.evaluate(box, ".music-player-panel .progress-bar-content")
-    size = lambda b: b and f"x={b['x']:.0f} w={b['width']:.0f}"
     full_bar = bar is not None and abs(bar["x"]) < 1 and abs(bar["width"] - width) < 1
     if not (full_bar and progress and progress["width"] > 0):
         await ctx.close()  # the page is covered or squeezed: tapping an album would only time out
